@@ -1,0 +1,7 @@
+*
+!manage.py
+!requirements.txt
+!config/
+!court/
+**/__pycache__/
+**/*.pyc

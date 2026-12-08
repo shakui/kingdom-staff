@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block page %}
+<main class="entry">
+  <section class="scene">
+    <div class="crest" aria-hidden="true">♛</div>
+    <h1>Кадровая служба<br>королевства</h1>
+  </section>
+  <section class="access">
+    <div class="panel">
+      <nav aria-label="Учётная запись">
+        <a href="/" {% if not register %}aria-current="page"{% endif %}>Вход</a>
+        <a href="/?mode=register" {% if register %}aria-current="page"{% endif %}>Регистрация</a>
+      </nav>
+      <h2>{% if register %}Создать аккаунт{% else %}Вход в кабинет{% endif %}</h2>
+      <form method="post" class="fields">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="field {{ field.name }}">
+            {% if field.name == "role" %}<fieldset><legend>Роль</legend>{{ field }}</fieldset>
+            {% else %}{{ field.label_tag }}{{ field }}{% endif %}
+            {{ field.errors }}
+            {% if field.name == "password1" %}<small>Минимум 8 символов, включая буквы.</small>{% endif %}
+          </div>
+        {% endfor %}
+        <button class="primary">{% if register %}Зарегистрироваться{% else %}Войти{% endif %} <span>→</span></button>
+      </form>
+      {% if not register %}<p class="signup">Впервые здесь? <a href="/?mode=register">Создать аккаунт</a></p>{% endif %}
+    </div>
+  </section>
+</main>
+{% if register %}
+<script>
+  const roles = document.querySelectorAll('input[name="role"]');
+  function showSubjectFields() {
+    const subject = document.querySelector('input[name="role"]:checked')?.value === 'subject';
+    for (const field of document.querySelectorAll('.age, .email')) {
+      field.hidden = !subject;
+      field.querySelector('input').disabled = !subject;
+      field.querySelector('input').required = subject;
+    }
+  }
+  roles.forEach(role => role.addEventListener('change', showSubjectFields));
+  showSubjectFields();
+</script>
+{% endif %}
+{% endblock %}

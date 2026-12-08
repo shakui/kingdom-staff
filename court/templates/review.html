@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ candidate }}</h1>
+<p>Возраст — {{ candidate.age }} · {{ candidate.email }}</p>
+<section>
+  <h2>Ответы на испытание {{ candidate.submission.code }}</h2>
+  {% for item in candidate.submission.answers %}
+    <div class="row">{{ item.question }} <strong>{{ item.answer|yesno:"Да,Нет" }}</strong></div>
+  {% endfor %}
+  {% if user.subjects.count < limit %}
+    <form method="post" action="{% url 'accept' candidate.pk %}">{% csrf_token %}
+      <button class="primary">Зачислить в подданные</button>
+    </form>
+  {% else %}<p>Все места заняты. Лимит — {{ limit }} подданных.</p>{% endif %}
+</section>
+<a href="{% url 'dashboard' %}">← К списку кандидатов</a>
+{% endblock %}

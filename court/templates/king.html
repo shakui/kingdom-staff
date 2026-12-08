@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Кандидаты</h1>
+<section>
+  {% for candidate in candidates %}
+    <a class="row" href="{% url 'review' candidate.pk %}">
+      <div><strong>{{ candidate }}</strong><small>{{ candidate.username }} · {{ candidate.submission.created_at|date:"d.m.Y H:i" }}</small></div>
+      <span>Ответы →</span>
+    </a>
+  {% empty %}Заявок на рассмотрении пока нет.{% endfor %}
+</section>
+<h2>Мои подданные · {{ subjects|length }} из {{ limit }}</h2>
+{% if subjects %}<section>
+  {% for subject in subjects %}<div class="row"><strong>{{ subject }}</strong>{{ subject.email }}</div>{% endfor %}
+</section>{% endif %}
+{% endblock %}
