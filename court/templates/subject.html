@@ -1,22 +1,30 @@
 {% extends "base.html" %}
+{% block title %}Моя заявка · {{ user.kingdom }}{% endblock %}
 {% block content %}
-<h1>Моя заявка</h1>
-{% if user.king %}
-  <section><h2>Вы зачислены</h2>Ваш король — {{ user.king }}.</section>
-{% elif user.submission %}
-  <section><h2>Заявка на рассмотрении</h2>Ответы отправлены. Решение о зачислении придёт на {{ user.email }}.</section>
-{% else %}
-  <p>Вы пока не зачислены в подданные.</p>
-  <section>
-    <h2>Вступительное испытание</h2>
+  {% if user.king %}
+    <h1>Вы зачислены</h1>
+    <p class="lead">Ваш король — {{ user.king }}.</p>
+  {% elif user.submission %}
+    <h1>Заявка на рассмотрении</h1>
+    <p class="lead">Вы отправили ответы {{ user.submission.created_at|date:"j E в H:i" }}. Если король вас зачислит, письмо придёт на {{ user.email }}.</p>
+  {% else %}
+    <h1>Вступительное испытание</h1>
     {% if form %}
+      <p class="lead">Вы пока не зачислены в подданные. Ответы можно отправить один раз.</p>
       <form method="post">{% csrf_token %}
         {% for field in form %}
-          <fieldset class="question"><legend>{{ field.label }}</legend>{{ field }}{{ field.errors }}</fieldset>
+          <div class="question">
+            <fieldset>
+              <legend>{{ field.label }}</legend>
+              {{ field }}
+              {{ field.errors }}
+            </fieldset>
+          </div>
         {% endfor %}
-        <button class="primary">Отправить ответы</button>
+        <button class="primary">Отправить ответы <i class="forward" aria-hidden="true"></i></button>
       </form>
-    {% else %}Испытание ещё не опубликовано.{% endif %}
-  </section>
-{% endif %}
+    {% else %}
+      <p class="lead">Вы пока не зачислены в подданные. Испытание ещё не опубликовано.</p>
+    {% endif %}
+  {% endif %}
 {% endblock %}

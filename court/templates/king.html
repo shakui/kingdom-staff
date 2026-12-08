@@ -1,16 +1,19 @@
 {% extends "base.html" %}
+{% block title %}Кандидаты · {{ user.kingdom }}{% endblock %}
 {% block content %}
-<h1>Кандидаты</h1>
-<section>
-  {% for candidate in candidates %}
-    <a class="row" href="{% url 'review' candidate.pk %}">
-      <div><strong>{{ candidate }}</strong><small>{{ candidate.username }} · {{ candidate.submission.created_at|date:"d.m.Y H:i" }}</small></div>
-      <span>Ответы →</span>
-    </a>
-  {% empty %}Заявок на рассмотрении пока нет.{% endfor %}
-</section>
-<h2>Мои подданные · {{ subjects|length }} из {{ limit }}</h2>
-{% if subjects %}<section>
-  {% for subject in subjects %}<div class="row"><strong>{{ subject }}</strong>{{ subject.email }}</div>{% endfor %}
-</section>{% endif %}
+  <h1>Кандидаты</h1>
+  <section aria-label="Заявки на рассмотрении">
+    {% for candidate in candidates %}
+      <a class="row" href="{% url 'review' candidate.pk %}">
+        <div><strong>{{ candidate }}</strong><small>{{ candidate.username }} · {{ candidate.submission.created_at|date:"j E, H:i" }}</small></div>
+        <span>Ответы <i class="forward" aria-hidden="true"></i></span>
+      </a>
+    {% empty %}
+      <p class="lead">Здесь появятся заявки тех, кто пройдёт испытание в вашем королевстве.</p>
+    {% endfor %}
+  </section>
+  <h2>Мои подданные <small>{{ subjects|length }} из {{ limit }}</small></h2>
+  {% for subject in subjects %}
+    <div class="row"><strong>{{ subject }}</strong><span>{{ subject.email }}</span></div>
+  {% endfor %}
 {% endblock %}

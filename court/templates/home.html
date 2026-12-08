@@ -1,47 +1,30 @@
 {% extends "base.html" %}
-{% block page %}
-<main class="entry">
-  <section class="scene">
-    <div class="crest" aria-hidden="true">♛</div>
-    <h1>Кадровая служба<br>королевства</h1>
-  </section>
-  <section class="access">
-    <div class="panel">
-      <nav aria-label="Учётная запись">
-        <a href="/" {% if not register %}aria-current="page"{% endif %}>Вход</a>
-        <a href="/?mode=register" {% if register %}aria-current="page"{% endif %}>Регистрация</a>
-      </nav>
-      <h2>{% if register %}Создать аккаунт{% else %}Вход в кабинет{% endif %}</h2>
-      <form method="post" class="fields">
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        {% for field in form %}
-          <div class="field {{ field.name }}">
-            {% if field.name == "role" %}<fieldset><legend>Роль</legend>{{ field }}</fieldset>
-            {% else %}{{ field.label_tag }}{{ field }}{% endif %}
-            {{ field.errors }}
-            {% if field.name == "password1" %}<small>Минимум 8 символов, включая буквы.</small>{% endif %}
-          </div>
-        {% endfor %}
-        <button class="primary">{% if register %}Зарегистрироваться{% else %}Войти{% endif %} <span>→</span></button>
-      </form>
-      {% if not register %}<p class="signup">Впервые здесь? <a href="/?mode=register">Создать аккаунт</a></p>{% endif %}
-    </div>
-  </section>
-</main>
-{% if register %}
-<script>
-  const roles = document.querySelectorAll('input[name="role"]');
-  function showSubjectFields() {
-    const subject = document.querySelector('input[name="role"]:checked')?.value === 'subject';
-    for (const field of document.querySelectorAll('.age, .email')) {
-      field.hidden = !subject;
-      field.querySelector('input').disabled = !subject;
-      field.querySelector('input').required = subject;
-    }
-  }
-  roles.forEach(role => role.addEventListener('change', showSubjectFields));
-  showSubjectFields();
-</script>
-{% endif %}
+{% block title %}{% if register %}Регистрация{% else %}Вход{% endif %} · Кадровая служба королевства{% endblock %}
+{% block content %}
+  <h1>{% if register %}Регистрация{% else %}Вход в кабинет{% endif %}</h1>
+  <form method="post" class="fields">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="wide" role="alert" tabindex="-1">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      <div class="field {{ field.name }}">
+        {% if field.name == "role" %}
+          <fieldset><legend>Ваша роль</legend>{{ field }}</fieldset>
+        {% else %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.field.widget.input_type == "password" %}
+            <div class="secret">
+              {{ field }}
+              <button hidden type="button" aria-label="Показать пароль" aria-controls="{{ field.id_for_label }}">
+                <i class="eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          {% else %}{{ field }}{% endif %}
+        {% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    {% if register %}<small id="password-hint" class="wide">Пароль должен содержать минимум 8 символов и хотя бы одну букву.</small>{% endif %}
+    <button class="primary wide">{% if register %}Зарегистрироваться{% else %}Войти{% endif %} <i class="forward" aria-hidden="true"></i></button>
+  </form>
+  <p class="switch">{% if register %}Уже есть аккаунт? <a href="{% url 'home' %}">Войти</a>{% else %}Нет аккаунта? <a href="?mode=register">Зарегистрироваться</a>{% endif %}</p>
 {% endblock %}

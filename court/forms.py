@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django import forms
 from django.contrib.auth.forms import (
     AuthenticationForm,
@@ -10,7 +12,14 @@ from .models import Event, Kingdom, User
 
 
 class LoginForm(AuthenticationForm):
-    username = UsernameField(label="Логин", widget=forms.TextInput(attrs={"autofocus": True}))
+    error_messages: ClassVar = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": "Неверный логин или пароль. Проверьте раскладку и регистр букв.",
+    }
+    username = UsernameField(
+        label="Логин",
+        widget=forms.TextInput(attrs={"autocomplete": "username", "spellcheck": "false"}),
+    )
 
 
 class RegistrationForm(UserCreationForm):
@@ -20,12 +29,24 @@ class RegistrationForm(UserCreationForm):
     kingdom = forms.ModelChoiceField(
         label="Королевство", queryset=Kingdom.objects.all(), empty_label="Выберите королевство"
     )
-    first_name = forms.CharField(label="Имя", max_length=150)
+    first_name = forms.CharField(
+        label="Имя", max_length=150, widget=forms.TextInput(attrs={"autocomplete": "given-name"})
+    )
 
     class Meta(UserCreationForm.Meta):
         model = User
-        labels = {"username": "Логин", "email": "Голубь (email)"}
+        labels: ClassVar = {"username": "Логин", "email": "Голубь (email)"}
+        widgets: ClassVar = {
+            "username": forms.TextInput(attrs={"autocomplete": "username", "spellcheck": "false"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email", "spellcheck": "false"}),
+            "age": forms.NumberInput(attrs={"min": 1, "max": 150, "inputmode": "numeric"}),
+        }
         fields = ("role", "kingdom", "username", "first_name", "age", "email")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.pop("autofocus", None)
+        self.fields["password1"].widget.attrs["aria-describedby"] = "password-hint"
 
     def clean(self):
         data = super().clean()
