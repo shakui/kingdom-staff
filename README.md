@@ -1,6 +1,8 @@
 # Кадровая служба королевства
 
-Веб-приложение на Python 3.12, Django 5.2 и Django REST Framework. Подданный проходит испытание своего королевства, король рассматривает ответы и принимает до трёх подданных. После зачисления кандидат видит имя короля в кабинете и получает письмо.
+Подданный проходит испытание своего королевства, король рассматривает ответы и принимает до трёх подданных. После зачисления кандидат видит имя короля в кабинете и получает письмо.
+
+Приложение написано на Python 3.12 с Django 5.2 и Django REST Framework. Для хранения данных и запуска тестов используется PostgreSQL 17.
 
 ## Быстрый старт через Docker Compose
 
@@ -13,7 +15,7 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-В списке должны работать три сервиса — `web` (Django и Gunicorn), `db` (PostgreSQL) и `mail` (Mailpit). При первом запуске PostgreSQL создаёт базу `court`, а Django применяет миграции и добавляет Альден, Вестмар и Ривендор с тремя вопросами для каждого королевства.
+В списке должны работать три сервиса — `web` (Django и Gunicorn), `db` (PostgreSQL 17) и `mail` (Mailpit). Compose передаёт параметры подключения к базе в контейнер `web`. При первом запуске PostgreSQL создаёт базу `court`, а Django применяет миграции и добавляет Альден, Вестмар и Ривендор с тремя вопросами для каждого королевства.
 
 Откройте главную страницу. Если при первой сборке она ещё недоступна, выполните `docker compose logs --tail=50 web` и дождитесь сообщения Gunicorn `Listening at`.
 
@@ -91,18 +93,27 @@ DEFAULT_FROM_EMAIL=court@example.org
 
 Настройки Compose рассчитаны на локальную проверку. Для отдельного окружения задайте собственные `SECRET_KEY`, `POSTGRES_PASSWORD` и `ALLOWED_HOSTS` перед первым запуском. Список хостов разделяйте запятыми.
 
-## Локальный запуск без Docker
+## Локальный запуск с PostgreSQL
 
-Из корня проекта в PowerShell с Python 3.12 выполните
+Если запускаете Django напрямую, установите Python 3.12 и PostgreSQL 17. Запустите сервер PostgreSQL. Следующие команды создают роль `court` и базу `court` на локальном сервере. Нужны утилиты PostgreSQL в `PATH` и доступ к роли администратора `postgres`. Право `CREATEDB` нужно Django для создания временной базы при тестировании.
+
+```sh
+createuser -h 127.0.0.1 -U postgres --pwprompt --createdb court
+createdb -h 127.0.0.1 -U postgres --owner=court court
+```
+
+Если база и роль уже существуют, используйте их параметры. По умолчанию Django подключается к `127.0.0.1:5432` от имени `court` к базе `court`. Для другого сервера или базы задайте переменные `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER` и `POSTGRES_DB`.
+
+В PowerShell из корня проекта выполните команды ниже. При запросе пароля введите пароль роли `court`.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
+$env:POSTGRES_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Пароль PostgreSQL' -AsSecureString)).Password
 .venv\Scripts\python manage.py migrate
 .venv\Scripts\python manage.py createsuperuser
+.venv\Scripts\python manage.py test -v 2
 .venv\Scripts\python manage.py runserver
 ```
 
-На Linux и macOS замените `.venv\Scripts\python` на `.venv/bin/python`. В этом режиме используется SQLite, письма выводятся в терминал. Настройки Django читаются из переменных окружения процесса, файл `.env` подхватывает Compose.
-
-Для локальной проверки в Windows выполните `.venv\Scripts\python manage.py test -v 2`. На SQLite проходят 8 тестов, ещё 2 требуют блокировки строк PostgreSQL и запускаются в Docker.
+На Linux и macOS задайте `POSTGRES_PASSWORD` в окружении своей оболочки и замените `.venv\Scripts\python` на `.venv/bin/python`. При прямом запуске Django читает переменные окружения процесса и по умолчанию выводит письма в терминал.

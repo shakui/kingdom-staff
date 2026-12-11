@@ -7,7 +7,7 @@ from django.core import mail
 from django.core.exceptions import ValidationError
 from django.db import connections
 from django.http import Http404
-from django.test import TestCase, TransactionTestCase, skipUnlessDBFeature
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from openpyxl import load_workbook
 from rest_framework.test import APIClient
@@ -176,7 +176,6 @@ class CourtTests(TestCase):
         self.assertEqual(sheet["C2"].value, "Неудачный вход")
 
 
-@skipUnlessDBFeature("has_select_for_update")
 class ConcurrencyTests(TransactionTestCase):
     def setUp(self):
         self.kingdom = Kingdom.objects.create(name="Север")
